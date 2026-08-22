@@ -1,0 +1,24 @@
+{
+  "name": "SeeForMe — Visual Assistant",
+  "short_name": "SeeForMe",
+  "description": "A real-time visual assistant for low-vision users: on-device hazard alerts, spoken answers about your surroundings, and text reading. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "portrait",
+  "background_color": "#0a0c0f",
+  "theme_color": "#0a0c0f",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["accessibility", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

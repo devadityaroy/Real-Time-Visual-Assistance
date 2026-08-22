@@ -1,0 +1,69 @@
+/* high-contrast.css — activated when the user turns on High-Contrast mode.
+ *
+ * base.css is authored so this file only has to (1) push the palette to maximum
+ * contrast (true black behind chrome, near-white ink, brighter lines), (2) scale
+ * the type up a step, and (3) thicken weights and strokes. The bounding-box stroke
+ * width on the canvas is widened in the detection overlay component, which reads
+ * the same High-Contrast flag — CSS can't reach into a <canvas>.
+ *
+ * Scoped under .sf-app--hc so toggling one class flips the whole instrument. */
+
+.sf-app--hc {
+  --sf-bg: #000000;
+  --sf-chrome: #000000;
+  --sf-chrome-2: #0c0f14;
+  --sf-line: #5a6472;
+  --sf-line-2: #8492a4;
+  --sf-ink: #ffffff;
+  --sf-ink-dim: #eaf0f7;
+  --sf-ink-mute: #c6cedb;
+
+  /* Brighter, unambiguous priority hues. */
+  --sf-critical: #ff5b5b;
+  --sf-high: #ffbf3d;
+  --sf-medium: #5bb0ff;
+  --sf-ok: #48e6a6;
+  --sf-accent: #5bb0ff;
+  --sf-focus: #ffffff;
+
+  --sf-tap: 64px;
+
+  /* One step up the type scale. */
+  --sf-fs-0: 13px;
+  --sf-fs-1: 15px;
+  --sf-fs-2: 17px;
+  --sf-fs-3: 21px;
+  --sf-fs-4: 27px;
+  --sf-fs-5: 35px;
+
+  font-weight: 500;
+}
+
+.sf-app--hc :focus-visible { outline-width: 4px; outline-offset: 3px; }
+
+.sf-app--hc .sf-statusbar,
+.sf-app--hc .sf-dock { border-color: var(--sf-line-2); }
+
+.sf-app--hc .sf-btn,
+.sf-app--hc .sf-status-pill,
+.sf-app--hc .sf-badge,
+.sf-app--hc .sf-select,
+.sf-app--hc .sf-toggle { border-width: 2px; }
+
+.sf-app--hc .sf-response { border-left-width: 6px; }
+.sf-app--hc .sf-response__a { font-weight: 800; }
+.sf-app--hc .sf-response__q { color: var(--sf-ink-dim); }
+
+.sf-app--hc .sf-brand,
+.sf-app--hc .sf-btn,
+.sf-app--hc .sf-setting__label,
+.sf-app--hc .sf-history__q { font-weight: 800; }
+
+.sf-app--hc .sf-brackets::before,
+.sf-app--hc .sf-brackets::after,
+.sf-app--hc .sf-brackets > span::before,
+.sf-app--hc .sf-brackets > span::after { border-color: #ffffff; border-width: 3px; }
+
+.sf-app--hc .sf-reticle { border-color: rgba(255, 255, 255, 0.85); }
+.sf-app--hc .sf-guidance { font-size: var(--sf-fs-4); }
+.sf-app--hc .sf-setting__hint { color: var(--sf-ink-mute); }

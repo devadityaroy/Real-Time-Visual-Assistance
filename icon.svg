@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="SeeForMe">
+  <!-- Full-bleed dark tile (safe for maskable icons; the mark sits well inside the safe zone). -->
+  <rect width="512" height="512" fill="#0b0e12"/>
+  <!-- Viewfinder corner brackets — the app's core metaphor. -->
+  <g fill="none" stroke="#3e9bff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 210 L140 140 L210 140"/>
+    <path d="M302 140 L372 140 L372 210"/>
+    <path d="M372 302 L372 372 L302 372"/>
+    <path d="M210 372 L140 372 L140 302"/>
+  </g>
+  <!-- Aperture at the reticle center. -->
+  <circle cx="256" cy="256" r="52" fill="none" stroke="#e8eef5" stroke-width="14"/>
+  <circle cx="256" cy="256" r="15" fill="#3e9bff"/>
+</svg>

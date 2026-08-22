@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover for notch/safe-area; zoom left ENABLED on purpose (accessibility). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c0f" />
+    <meta name="description" content="SeeForMe — a real-time visual assistant for low-vision users. On-device hazard alerts, spoken answers about your surroundings, and text reading. Works offline." />
+    <meta name="color-scheme" content="dark" />
+
+    <title>SeeForMe — real-time visual assistant</title>
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SeeForMe" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <link rel="stylesheet" href="./src/styles/base.css" />
+    <link rel="stylesheet" href="./src/styles/high-contrast.css" />
+  </head>
+  <body>
+    <div id="root">
+      <!-- Pre-boot fallback, replaced by React (or the dependency-error card). -->
+      <div class="sf-boot" role="status" aria-live="polite">
+        <div class="sf-spinner" aria-hidden="true"></div>
+        <p>Starting SeeForMe…</p>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="sf-dep-error" role="alert">
+        <div class="sf-dep-error__card">
+          <h1>JavaScript is required</h1>
+          <p>SeeForMe is a real-time camera assistant and needs JavaScript enabled to run.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <!--
+      Dependency loader. SeeForMe has no build step: the third-party libraries load as
+      classic UMD <script> globals here, then we hand off to the native ES-module app
+      (src/main.js). Scripts are appended one at a time so execution order is
+      guaranteed (react → react-dom → htm; tf → coco-ssd). A per-script timeout means
+      one slow/blocked CDN can't hang startup forever — main.js then shows a clear,
+      actionable error card via its dependency health-check.
+
+      Fully offline / air-gapped: run `npm run vendor` (downloads pinned copies into
+      ./vendor), then set SEEFORME_USE_VENDOR = true below.
+    -->
+    <script>
+      window.SEEFORME_USE_VENDOR = false;
+
+      (function () {
+        var CDN = [
+          'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
+          'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
+          'https://unpkg.com/htm@3.1.1/dist/htm.umd.js',
+          'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
+          'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js',
+          'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+        ];
+        var VENDOR = [
+          './vendor/react.production.min.js',
+          './vendor/react-dom.production.min.js',
+          './vendor/htm.umd.js',
+          './vendor/tf.min.js',
+          './vendor/coco-ssd.min.js',
+          './vendor/tesseract.min.js'
+        ];
+        var sources = window.SEEFORME_USE_VENDOR ? VENDOR : CDN;
+
+        function loadScript(src) {
+          return new Promise(function (resolve) {
+            var done = false;
+            var finish = function (ok) {
+              if (done) return;
+              done = true;
+              resolve(ok);
+            };
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = false; // preserve execution order
+            s.onload = function () { finish(true); };
+            s.onerror = function () { console.error('[SeeForMe] failed to load', src); finish(false); };
+            document.head.appendChild(s);
+            setTimeout(function () { finish(false); }, 45000);
+          });
+        }
+
+        async function boot() {
+          for (var i = 0; i < sources.length; i++) {
+            // Sequential on purpose — order matters and keeps memory pressure low.
+            await loadScript(sources[i]);
+          }
+          try {
+            var mod = await import('./src/main.js');
+            await mod.start();
+          } catch (err) {
+            console.error('[SeeForMe] boot failed', err);
+            var root = document.getElementById('root');
+            if (root) {
+              root.innerHTML =
+                '<div class="sf-dep-error" role="alert"><div class="sf-dep-error__card">' +
+                '<h1>SeeForMe couldn’t start</h1><p>' +
+                String((err && err.message) || err) +
+                '</p><p>Reconnect and reload. See the README for offline setup.</p>' +
+                '</div></div>';
+            }
+          }
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>
